@@ -1,7 +1,7 @@
 ﻿import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
+import { LogoMark } from '@/components/common/Logo';
 
-// Human-friendly labels for the landlord's approval status chip.
 const STATUS_LABEL: Record<string, string> = {
   pending_review: 'Pending review',
   approved: 'Approved',
@@ -23,11 +23,17 @@ export function Navbar() {
 
   return (
     <nav className="navbar">
-      <Link to="/" className="navbar__brand">Campus RoomLynk</Link>
+      <Link to="/" className="navbar__brand">
+        <LogoMark />
+        <span className="navbar__brand-text">
+          <span className="navbar__brand-name">Campus RoomLynk</span>
+          <span className="navbar__brand-slogan">Student rooms you can trust</span>
+        </span>
+      </Link>
 
       {user && (
         <div className="navbar__links">
-          {/* Each role sees only its own links. (The SERVER enforces this too.) */}
+          {/* Each role sees only its own links. */}
           {user.role === 'student' && (
             <>
               <Link to="/browse">Browse</Link>

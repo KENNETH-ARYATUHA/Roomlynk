@@ -1,12 +1,9 @@
-﻿// LOGIN for people who already have an account: just a phone number.
-// (Before Phase 1, "Log in" showed the full registration form, which asked
-// returning users for their name again.)
-
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { Link, useNavigate } from 'react-router-dom';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
+import { AuthLayout } from '@/components/common/AuthLayout';
 
 export function Login() {
   const [phone, setPhone] = useState('');
@@ -28,21 +25,25 @@ export function Login() {
 
     if (!result.ok) return setError(result.error ?? 'Could not send the code. Try again.');
 
-    // No fullName/role here → the server treats this as a LOGIN, not a sign-up.
     navigate('/verify-otp', { state: { phone, devCode: result.devCode } });
   }
 
   return (
-    <div className="auth-page">
+    <AuthLayout
+      title="Welcome back"
+      text="Log in with your phone number. We'll text you a one-time code, so there is no password to remember."
+      points={['No password to remember', 'Your rooms and bookings are waiting']}
+    >
       <h1>Log in</h1>
+      <p className="auth-page__lead">Enter the phone number you registered with.</p>
       <form onSubmit={handleSubmit}>
-        <Input label="Phone number" type="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="07XXXXXXXX" />
+        <Input label="Phone number" type="tel" autoComplete="tel" value={phone} onChange={(e) => setPhone(e.target.value)} placeholder="07XXXXXXXX" />
         {error && <p className="form-error">{error}</p>}
         <Button type="submit" isLoading={isSubmitting}>Send verification code</Button>
       </form>
       <p className="auth-page__hint">
         New here? <Link to="/register">Create an account</Link>
       </p>
-    </div>
+    </AuthLayout>
   );
 }
