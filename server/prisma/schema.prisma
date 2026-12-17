@@ -35,6 +35,9 @@ model User {
 
   // Only landlords have this. The "?" means "optional / may be null".
   landlordProfile LandlordProfile?
+
+  // The bookings this person made as a student.
+  bookings Booking[]
 }
 
 // Doc section 3: "Landlord profile" - the registration that an administrator approves.
@@ -108,7 +111,53 @@ model Room {
   // that point to it must keep working. A room with deletedAt set is invisible everywhere.
   deletedAt DateTime?
 
+  bookings Booking[]
+
   @@unique([propertyId, label]) // two rooms in one hostel can't share a label
+}
+
+// CLAUDE.md section 5B: a student books a room; the landlord confirms.
+//
+// THE TWO RULES THE DATABASE ITSELF ENFORCES (not just our code):
+//   - a student may have only ONE active booking
+//   - a room may have only ONE active booking
+// How: while a booking is active, activeStudentId and activeRoomId hold the student's and the
+// room's id; when it ends they are set to NULL. Each column is UNIQUE, so the database refuses a
+// second active booking, even when two requests arrive at the same instant. PostgreSQL allows
+// many NULLs in a unique column, so any number of finished bookings can exist.
+model Booking {
+  id        String @id @default(cuid())
+  studentId String
+  student   User   @relation(fields: [studentId], references: [id])
+  roomId    String
+  room      Room   @relation(fields: [roomId], references: [id])
+
+  // ACTIVE:   pending | confirmed | checked_in
+  // FINISHED: rejected | cancelled | expired | completed
+  status       String   @default("pending")
+  moveInDate   DateTime @db.Date // the date the student plans to move in
+  studentNote  String? // optional message to the landlord
+  decisionNote String? // the reason when a booking is rejected or cancelled
+
+  // The price the student agreed to is copied here, so a later price change never alters it.
+  price         Int
+  deposit       Int
+  billingPeriod String
+
+  expiresAt   DateTime? // when an unanswered (pending) request lapses
+  confirmedAt DateTime?
+  checkedInAt DateTime?
+  endedAt     DateTime? // set when the booking becomes rejected, cancelled, expired or completed
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime  @updatedAt
+
+  // See the explanation above. Both are NULL once the booking has ended.
+  activeStudentId String? @unique
+  activeRoomId    String? @unique
+
+  @@index([studentId])
+  @@index([roomId])
+  @@index([status, expiresAt]) // makes "find requests that have expired" fast
 }
 
 // One-time passwords for phone verification. We store a HASH of the code,
