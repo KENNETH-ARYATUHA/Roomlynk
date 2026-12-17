@@ -14,4 +14,6 @@ export const config = {
   jwtSecret,
   clientOrigin: process.env.CLIENT_ORIGIN ?? 'http://localhost:5173',
   isProduction: process.env.NODE_ENV === 'production',
+  rateLimitApiMax: Number(process.env.RATE_LIMIT_API_MAX ?? 100),
+  rateLimitOtpMax: Number(process.env.RATE_LIMIT_OTP_MAX ?? 5),
 };
