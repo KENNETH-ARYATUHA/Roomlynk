@@ -1,17 +1,5 @@
-// These types describe the JSON our API (the /server folder) sends back.
-// Keeping them in ONE file means that if the server changes a field name,
-// TypeScript shows red squiggles everywhere that needs updating —
-// the build fails here instead of a student seeing a broken page.
-//
-// PHASE 1 changes vs the old file:
-//   • 5 roles instead of 3 (doc §2)
-//   • landlord accounts have an approval status (doc §3.3)
-//   • a Room belongs to a Property and has its own price/status (doc §5.2)
-//   • all subscription fields are gone: the business model is commission-based (doc §6.5)
-
 export type UserRole = 'student' | 'landlord' | 'agent' | 'admin' | 'finance';
 
-// The approval gate for landlords. Only "approved" can publish rooms.
 export type LandlordAccountStatus =
   | 'pending_review'
   | 'approved'
@@ -26,7 +14,7 @@ export interface LandlordProfile {
   area: string;
   address?: string | null;
   accountStatus: LandlordAccountStatus;
-  reviewReason?: string | null; // why an admin rejected / asked for changes / suspended
+  reviewReason?: string | null; 
   submittedAt: string;
   reviewedAt?: string | null;
 }
@@ -38,7 +26,7 @@ export interface User {
   role: UserRole;
   email?: string | null;
   createdAt: string;
-  landlordProfile?: LandlordProfile | null; // only present for landlords
+  landlordProfile?: LandlordProfile | null; 
 }
 
 // Doc §5.2 room statuses.
@@ -57,8 +45,8 @@ export interface Room {
   houseRules?: string | null;
   description: string;
   status: RoomStatus;
-  photos: string[]; // filled in Phase 2 (in-app camera)
-  latestInspectionAt: string | null; // filled in Phase 4 (inspections)
+  photos: string[]; 
+  latestInspectionAt: string | null; 
   property: {
     id: string;
     name: string;
@@ -78,7 +66,6 @@ export interface RoomSearchFilters {
   query?: string;
 }
 
-// ── Admin: landlord review queue ──
 export interface AdminLandlord {
   id: string;
   hostelName: string;
@@ -109,12 +96,22 @@ export interface AuditEvent {
   reason: string | null;
   createdAt: string;
 }
-
-// Every API call returns this wrapper, so components check `.ok`
-// instead of inspecting raw HTTP status codes everywhere.
 export interface ApiResult<T> {
   ok: boolean;
   data?: T;
   error?: string;
-  status?: number; // HTTP status, e.g. 401. Lets us tell "logged out" apart from "server down"
+  status?: number; 
+}
+
+export interface LandlordRoom {
+  id: string;
+  propertyId: string;
+  propertyName: string;
+  label: string;
+  roomType: string;
+  capacity: number;
+  price: number;
+  billingPeriod: string;
+  status: RoomStatus;
+  listingStatus: 'draft' | 'published' | 'hidden' | 'suspended';
 }

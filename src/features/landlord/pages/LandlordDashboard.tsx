@@ -1,24 +1,15 @@
-﻿// The landlord's home. What they see depends on their ACCOUNT STATUS
-// (doc §3.3). This is the "approval gate" from the student's/landlord's side:
-//
-//   pending_review   → "we're reviewing you" (nothing is public yet)
-//   changes_required → read the admin's reason, fix details, resubmit
-//   rejected         → same: reason + resubmit
-//   approved         → can manage rooms (Phase 2 adds the room tools)
-//   suspended        → blocked, contact support
-
-import { useState, type FormEvent } from 'react';
+﻿import { useState, type FormEvent } from 'react';
 import { useAuth } from '@/app/providers/AuthProvider';
 import { apiRequest } from '@/services/apiClient';
 import { Button } from '@/components/ui/Button';
 import { Input } from '@/components/ui/Input';
 import type { LandlordProfile } from '@/types';
+import { MyRooms } from './MyRooms';
 
 export function LandlordDashboard() {
   const { user, refreshUser } = useAuth();
   const profile = user?.landlordProfile;
 
-  // Defensive: a user with role "landlord" should always have a profile.
   if (!user || !profile) return <p>Landlord profile not found. Please contact support.</p>;
 
   return (
@@ -50,16 +41,7 @@ export function LandlordDashboard() {
         </>
       )}
 
-      {profile.accountStatus === 'approved' && (
-        <div className="banner banner--ok">
-          <strong>Your account is approved ✓</strong>
-          <p>
-            You can publish and manage rooms without any further approval. The room tools (with the in-app
-            camera) arrive in the next release.
-          </p>
-        </div>
-      )}
-
+      {profile.accountStatus === 'approved' && <MyRooms />}
       {profile.accountStatus === 'suspended' && (
         <div className="banner banner--warn">
           <strong>Your account is suspended</strong>
@@ -71,9 +53,7 @@ export function LandlordDashboard() {
   );
 }
 
-// Lets a landlord fix their registration details after "changes required" / "rejected".
 function ResubmitForm({ profile, onDone }: { profile: LandlordProfile; onDone: () => Promise<void> }) {
-  // useState(initialValue): pre-fill the form with what they submitted before.
   const [hostelName, setHostelName] = useState(profile.hostelName);
   const [district, setDistrict] = useState(profile.district);
   const [area, setArea] = useState(profile.area);
@@ -93,7 +73,7 @@ function ResubmitForm({ profile, onDone }: { profile: LandlordProfile; onDone: (
 
     setIsSubmitting(false);
     if (!result.ok) return setError(result.error ?? 'Could not resubmit.');
-    await onDone(); // re-fetch the user → status becomes "pending_review" and this form disappears
+    await onDone(); 
   }
 
   return (
